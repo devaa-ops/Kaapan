@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAAPAN - Patient Registration</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+    <span id="themeIcon">🌙</span>
+  </button>
+
+  <div class="register-page">
+    <div class="register-container">
+      <div class="register-header">
+        <h1>KAAPAN Patient Registration</h1>
+        <p>Complete your profile to get a personalized health routine</p>
+      </div>
+
+      <!-- Step Indicator -->
+      <div class="step-indicator">
+        <div class="step active" id="step1Indicator">1</div>
+        <div class="step-line" id="line1"></div>
+        <div class="step" id="step2Indicator">2</div>
+        <div class="step-line" id="line2"></div>
+        <div class="step" id="step3Indicator">3</div>
+        <div class="step-line" id="line3"></div>
+        <div class="step" id="step4Indicator">4</div>
+      </div>
+
+      <!-- STEP 1: Basic Info -->
+      <div class="register-card" id="step1">
+        <h3>Step 1: Personal Information</h3>
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" class="form-control" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Address *</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="Enter your email" required>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password *</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="Create a strong password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="regAge">Age *</label>
+          <input type="number" id="regAge" class="form-control" placeholder="Your age" min="1" max="120" required>
+        </div>
+        <div class="form-group">
+          <label for="regGender">Gender *</label>
+          <select id="regGender" class="form-control" required>
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Mobile Number * (for SMS alerts)</label>
+          <input type="tel" id="regPhone" class="form-control" placeholder="+91XXXXXXXXXX" required>
+        </div>
+        <div class="form-group">
+          <label for="regLanguage">Preferred Language for SMS *</label>
+          <select id="regLanguage" class="form-control" required>
+            <option value="">Select language</option>
+            <option value="english">English</option>
+            <option value="tamil">Tamil (தமிழ்)</option>
+            <option value="hindi">Hindi (हिन्दी)</option>
+          </select>
+        </div>
+        <p style="font-size:0.8rem; color:var(--gray); margin-bottom:16px;">
+          📱 <strong>No smartphone?</strong> Enter the mobile number above. Routine reminders and alerts will be sent via SMS in your chosen language. Family members can register on behalf of the patient.
+        </p>
+        <button class="btn btn-primary btn-block" onclick="goToStep(2)">Next Step →</button>
+        <div class="login-footer mt-2">
+          <p>Already have an account? <a href="index.html">Login</a></p>
+        </div>
+      </div>
+
+      <!-- STEP 2: Medical Conditions -->
+      <div class="register-card hidden" id="step2">
+        <h3>Step 2: Medical Conditions</h3>
+        <div class="form-group">
+          <label>Select your medical conditions *</label>
+          <div class="checkbox-group" id="conditionsGroup">
+            <label class="checkbox-item">
+              <input type="checkbox" value="diabetes" onchange="toggleCheckbox(this)"> Diabetes
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" value="thyroid" onchange="toggleCheckbox(this)"> Thyroid
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" value="pregnancy" onchange="toggleCheckbox(this)"> Pregnancy
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" value="heart_issues" onchange="toggleCheckbox(this)"> Heart Issues
+            </label>
+          </div>
+        </div>
+
+        <h3 style="margin-top:30px;">💊 Medicines</h3>
+        <p style="font-size:0.85rem; color:var(--gray); margin-bottom:16px;">Add all medicines you are currently taking</p>
+        
+        <div id="medicinesList">
+          <div class="medicine-entry">
+            <div class="form-group" style="margin:0">
+              <label>Medicine Name</label>
+              <input type="text" class="form-control med-name" placeholder="e.g., Metformin">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>Dosage</label>
+              <input type="text" class="form-control med-dosage" placeholder="e.g., 500mg">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>When to take</label>
+              <select class="form-control med-timing">
+                <option value="before_food">Before Food</option>
+                <option value="after_food">After Food</option>
+              </select>
+            </div>
+            <button type="button" class="btn-remove" onclick="removeMedicine(this)" title="Remove">✕</button>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm mt-2" onclick="addMedicine()">+ Add Another Medicine</button>
+
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button class="btn btn-outline btn-block" onclick="goToStep(1)">← Back</button>
+          <button class="btn btn-primary btn-block" onclick="goToStep(3)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Medical History Upload -->
+      <div class="register-card hidden" id="step3">
+        <h3>Step 3: Medical History</h3>
+        <p style="font-size:0.85rem; color:var(--gray); margin-bottom:20px;">
+          Upload your medical history as a PDF. This will be stored securely and accessible to authorized hospitals.
+        </p>
+        
+        <div class="file-upload-area" id="pdfUploadArea" onclick="document.getElementById('pdfFile').click()">
+          <div class="upload-icon">📁</div>
+          <p>Click to upload your medical history PDF</p>
+          <p style="font-size:0.75rem; margin-top:4px;">(Maximum 5MB)</p>
+          <div class="file-name" id="selectedFileName"></div>
+        </div>
+        <input type="file" id="pdfFile" accept=".pdf" style="display:none" onchange="handlePdfSelect(this)">
+
+        <div class="form-group mt-3">
+          <label for="additionalNotes">Additional Notes (Optional)</label>
+          <textarea id="additionalNotes" class="form-control" placeholder="Any additional medical information..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button class="btn btn-outline btn-block" onclick="goToStep(2)">← Back</button>
+          <button class="btn btn-primary btn-block" onclick="goToStep(4)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Review & Choose Routine -->
+      <div class="register-card hidden" id="step4">
+        <h3>Step 4: Your Personalized Routine</h3>
+        <p style="font-size:0.85rem; color:var(--gray); margin-bottom:16px;">
+          Based on your medical conditions and medicines, we've generated a personalized daily routine for you.
+        </p>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchRoutineTab('generated')">🤖 Auto-Generated</button>
+          <button class="tab" onclick="switchRoutineTab('custom')">✏️ Custom Routine</button>
+        </div>
+
+        <!-- Generated Routine -->
+        <div id="generatedRoutineTab">
+          <div class="routine-list" id="generatedRoutineList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Custom Routine -->
+        <div id="customRoutineTab" class="hidden">
+          <p style="font-size:0.85rem; color:var(--gray); margin-bottom:16px;">Create your own schedule by adding items below:</p>
+          <div id="customRoutineItems">
+            <div class="medicine-entry" style="grid-template-columns: 120px 1fr auto;">
+              <div class="form-group" style="margin:0">
+                <label>Time</label>
+                <input type="time" class="form-control custom-time" value="06:00">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label>Activity / Medicine</label>
+                <input type="text" class="form-control custom-task" placeholder="e.g., Take Metformin 500mg">
+              </div>
+              <button type="button" class="btn-remove" onclick="removeCustomItem(this)">✕</button>
+            </div>
+          </div>
+          <button class="btn btn-outline btn-sm mt-2" onclick="addCustomRoutineItem()">+ Add Item</button>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:24px;">
+          <button class="btn btn-outline btn-block" onclick="goToStep(3)">← Back</button>
+          <button class="btn btn-success btn-block btn-lg" onclick="completeRegistration()">
+            ✅ Complete Registration
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unique ID Modal -->
+  <div id="uniqueIdModal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2 style="text-align:center;">🎉 Registration Complete!</h2>
+      <p style="text-align:center; color:var(--gray);">Your unique Patient ID is:</p>
+      <div class="unique-id-display" id="displayUniqueId"></div>
+      <p style="text-align:center; font-size:0.85rem; color:var(--text-secondary);">
+        Save this ID! Share it with hospitals to give them access to your medical records.
+      </p>
+      <button class="btn btn-primary btn-block mt-2" onclick="window.location.href='patient-dashboard.html'">
+        Go to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/patient-register.js"></script>
+</body>
+</html>

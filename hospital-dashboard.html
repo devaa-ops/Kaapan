@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KAAPAN - Hospital Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+    <span id="themeIcon">🌙</span>
+  </button>
+
+  <div class="dashboard">
+    <!-- Mobile Hamburger -->
+    <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <h2>KAAPAN</h2>
+        <small>Hospital Dashboard</small>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="#" class="active" onclick="showHospSection('search')"><span class="nav-icon">🔍</span> Patient Search</a></li>
+        <li><a href="#" onclick="showHospSection('patientView')" id="navPatientView" style="display:none;"><span class="nav-icon">👤</span> Patient Details</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div style="color:rgba(255,255,255,0.7); font-size:0.8rem; margin-bottom:10px;" id="hospitalName">Hospital</div>
+        <button class="btn btn-outline btn-sm btn-block" style="color:white; border-color:rgba(255,255,255,0.5);" onclick="logout()">
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <h1>Hospital Patient Access Portal</h1>
+        <div class="top-bar-right">
+          <span id="hospDateTime" style="font-size:0.85rem; color:var(--text-secondary);"></span>
+        </div>
+      </div>
+
+      <!-- ===== SEARCH SECTION ===== -->
+      <div id="section-search">
+        <div class="patient-search-section">
+          <h2>🔍 Search Patient Records</h2>
+          <p style="color:var(--gray); margin-bottom:20px;">Enter the patient's unique KAAPAN ID to access their medical records</p>
+          <div class="search-box">
+            <input type="text" id="patientIdInput" placeholder="Enter Patient ID (e.g., KP3A8F2Z)" maxlength="8" 
+                   onkeyup="this.value = this.value.toUpperCase(); if(event.key==='Enter') searchPatient();">
+            <button class="btn btn-primary" onclick="searchPatient()">🔍 Search</button>
+          </div>
+          <p id="searchError" class="text-danger mt-2 hidden" style="font-size:0.85rem;"></p>
+        </div>
+
+        <div class="dashboard-section">
+          <h2>📋 How It Works</h2>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px; text-align:center;">
+            <div>
+              <div style="font-size:2.5rem; margin-bottom:10px;">🔢</div>
+              <h3 style="font-size:0.95rem; margin-bottom:4px;">1. Get Patient ID</h3>
+              <p style="font-size:0.8rem; color:var(--gray);">Each patient has a unique KAAPAN ID shown on their dashboard</p>
+            </div>
+            <div>
+              <div style="font-size:2.5rem; margin-bottom:10px;">🔍</div>
+              <h3 style="font-size:0.95rem; margin-bottom:4px;">2. Search Records</h3>
+              <p style="font-size:0.8rem; color:var(--gray);">Enter the ID above to access their complete medical profile</p>
+            </div>
+            <div>
+              <div style="font-size:2.5rem; margin-bottom:10px;">📊</div>
+              <h3 style="font-size:0.95rem; margin-bottom:4px;">3. View Everything</h3>
+              <p style="font-size:0.8rem; color:var(--gray);">Access vitals, medical history, conditions, medicines, and more</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PATIENT VIEW SECTION ===== -->
+      <div id="section-patientView" class="hidden">
+        <!-- Patient Header -->
+        <div class="patient-profile-header" id="patientHeader">
+          <div class="patient-avatar" id="patientAvatar">?</div>
+          <div class="patient-details">
+            <h2 id="pvName">Patient Name</h2>
+            <p id="pvInfo">Age: -- | Gender: --</p>
+            <p id="pvContact">📱 -- | 📧 --</p>
+            <div class="patient-conditions" id="pvConditions"></div>
+          </div>
+          <div style="margin-left:auto;">
+            <span class="unique-id-badge" id="pvUniqueId">--</span>
+          </div>
+        </div>
+
+        <!-- Real-Time Vitals -->
+        <div class="dashboard-section">
+          <h2>❤️ Live Patient Vitals</h2>
+          <div class="stats-grid">
+            <div class="stat-card temp">
+              <div class="stat-icon">🌡️</div>
+              <div class="stat-label">Temperature</div>
+              <div class="stat-value" id="pvTemp">--°C</div>
+              <span class="stat-status" id="pvTempStatus">--</span>
+            </div>
+            <div class="stat-card heart">
+              <div class="stat-icon">❤️</div>
+              <div class="stat-label">Heart Rate</div>
+              <div class="stat-value" id="pvHR">-- bpm</div>
+              <span class="stat-status" id="pvHRStatus">--</span>
+            </div>
+            <div class="stat-card spo2">
+              <div class="stat-icon">🫁</div>
+              <div class="stat-label">SpO2</div>
+              <div class="stat-value" id="pvSpo2">--%</div>
+              <span class="stat-status" id="pvSpo2Status">--</span>
+            </div>
+            <div class="stat-card ecg">
+              <div class="stat-icon">💓</div>
+              <div class="stat-label">ECG</div>
+              <div class="ecg-display">
+                <svg class="ecg-svg" id="pvEcgSvg" viewBox="0 0 300 80">
+                  <polyline class="ecg-line" id="pvEcgLine" points="0,40"></polyline>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SOS Status -->
+        <div class="sos-card mb-3" id="pvSosCard">
+          <div class="sos-indicator">
+            <div class="sos-dot" id="pvSosDot"></div>
+            <span id="pvSosStatus">SOS: Inactive</span>
+          </div>
+        </div>
+
+        <!-- Patient Details Grid -->
+        <div class="dashboard-grid">
+          <!-- Medicines -->
+          <div class="dashboard-section">
+            <h2>💊 Current Medicines</h2>
+            <div id="pvMedicines">
+              <p style="color:var(--gray);">No medicines recorded</p>
+            </div>
+          </div>
+
+          <!-- Daily Routine -->
+          <div class="dashboard-section">
+            <h2>📅 Patient's Daily Routine</h2>
+            <ul class="routine-list" id="pvRoutineList" style="max-height:400px; overflow-y:auto;">
+              <li style="color:var(--gray); text-align:center; padding:20px;">No routine data</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Medical History PDF -->
+        <div class="dashboard-section">
+          <h2>📄 Medical History Document</h2>
+          <div id="pvPdfContainer">
+            <div class="no-pdf">
+              <span class="icon">📄</span>
+              <p>No medical history uploaded by patient</p>
+            </div>
+          </div>
+          <div class="mt-2" id="pvMedicalNotes">
+            <h3 style="color:var(--primary); margin-bottom:8px;">Additional Notes</h3>
+            <p id="pvNotes" style="color:var(--gray); font-size:0.9rem;">No additional notes</p>
+          </div>
+        </div>
+
+        <!-- Emergency History -->
+        <div class="dashboard-section">
+          <h2>🚨 Patient Emergency History</h2>
+          <div id="pvEmergencies">
+            <div class="no-emergencies">
+              <span style="font-size:2rem;">✅</span>
+              <p>No emergency records for this patient</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="dashboard-section">
+          <h2>📍 Patient Location</h2>
+          <div id="hospitalMap" style="width:100%; height:400px; border-radius:var(--radius); border:2px solid #E5E7EB; background:#f0f0f0; display:flex; align-items:center; justify-content:center; color:var(--gray);">
+            Loading map...
+          </div>
+        </div>
+
+        <button class="btn btn-outline mb-3" onclick="clearPatientView()">← Back to Search</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/hospital-dashboard.js"></script>
+  <script>
+    function initHospMap() {
+      // Map will be initialized when patient is loaded
+    }
+  </script>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDR3tbyTqI54W5EfwBzONJNU1Xb6Rr1k4Q&libraries=places&callback=initHospMap"></script>
+</body>
+</html>
